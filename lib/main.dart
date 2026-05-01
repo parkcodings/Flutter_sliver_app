@@ -8,10 +8,7 @@ void main() {
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: HomePage(),
-    );
+    return MaterialApp(debugShowCheckedModeBanner: false, home: HomePage());
   }
 }
 
@@ -19,50 +16,65 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            title: Text("sliver appbar"),
-            // true : 스크롤해도 앱 바 고정, false : 스크롤하면 앱 바 사라짐(snap, floating이랑 같이 사용해야 함)
-            pinned: false,
-            snap: true,
-            floating: true,
-            expandedHeight: 250,
-            flexibleSpace: Container(
-              color: Colors.amber,
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) {
+          return [
+            SliverAppBar(
+              pinned: true,
+              snap: false,
+              floating: false,
+              expandedHeight: 250,
+              flexibleSpace: FlexibleSpaceBar(
+                title: Text(
+                  "sliver appbar",
+                  style: TextStyle(color: Colors.black, fontSize: 18),
+                ),
+                background: Container(color: Colors.amber),
+                centerTitle: false,
+                titlePadding: EdgeInsetsDirectional.only(
+                  start: 16,
+                  bottom: 16,
+                ),
+                collapseMode: CollapseMode.parallax,
+              ),
             ),
-          ),
-          SliverPersistentHeader(delegate: MyHeader(), pinned: true),
-          SliverToBoxAdapter(
-            // 원래 다른 위젯 쓸 수 없는데 SliverToBoxAdapter로 다른 위젯 사용 가능!
-            child: Container(
-              height: 300,
-              color: Colors.green,
+            SliverPersistentHeader(delegate: MyHeader(), pinned: true),
+            SliverToBoxAdapter(
+              child: Container(
+                height: 300,
+                color: Colors.red,
+              ),
             ),
-          ),
-          SliverFillViewport(
-            // 한 화면을 가득 채움
-            delegate: SliverChildBuilderDelegate(
-              childCount: 5,
-              (context, index) {
-                return Container(
-                  height: 50,
-                  color: Colors.yellow[100 * (index % 9)],
-                  child: Text("$index"),
-                );
-              },
+            SliverFillViewport(
+              delegate: SliverChildBuilderDelegate(
+                childCount: 5,
+                (context, index) {
+                  return Container(
+                    height: 50,
+                    color: Colors.yellow[100 * (index % 9)],
+                    child: Text("$index"),
+                  );
+                },
+              ),
             ),
-          ),
-          SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              return Container(
-                height: 50,
-                color: Colors.lightBlue[100 * (index % 9)],
-                child: Text("$index"),
-              );
-            }, childCount: 30),
-          ),
-        ],
+          ];
+        },
+        body: CustomScrollView(
+          slivers: [
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  return Container(
+                    height: 50,
+                    color: Colors.lightBlue[100 * (index % 9)],
+                    child: Text("$index"),
+                  );
+                },
+                childCount: 30,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
